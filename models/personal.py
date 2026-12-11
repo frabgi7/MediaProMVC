@@ -1,8 +1,9 @@
 
-from models.base_entity import BaseEntity
+from models.persona import Persona
+from utils.exceptions import ErrorValidacion
 
 
-class Personal(BaseEntity):
+class Personal(Persona):
 
     def __init__(
         self,
@@ -10,37 +11,20 @@ class Personal(BaseEntity):
         apellidos,
         especialidad=None,
         experiencia_previa=None,
+        portfolio=None,
         disponibilidad=None,
-        tarifa_diaria=0
+        tarifa_diaria=0,
+        contacto=None,
+        identificador=None
     ):
-        super().__init__()
+        super().__init__(nombres, apellidos, identificador)
 
-        self.nombres = nombres
-        self.apellidos = apellidos
         self._especialidad = especialidad
         self._experiencia_previa = experiencia_previa
+        self._portfolio = portfolio
         self._disponibilidad = disponibilidad
         self.tarifa_diaria = tarifa_diaria
-
-    @property
-    def nombres(self):
-        return self._nombres
-
-    @nombres.setter
-    def nombres(self, valor):
-        if not valor or not valor.strip():
-            raise ValueError("Los nombres son obligatorios.")
-        self._nombres = valor.strip()
-
-    @property
-    def apellidos(self):
-        return self._apellidos
-
-    @apellidos.setter
-    def apellidos(self, valor):
-        if not valor or not valor.strip():
-            raise ValueError("Los apellidos son obligatorios.")
-        self._apellidos = valor.strip()
+        self._contacto = contacto
 
     @property
     def tarifa_diaria(self):
@@ -48,9 +32,19 @@ class Personal(BaseEntity):
 
     @tarifa_diaria.setter
     def tarifa_diaria(self, valor):
-        if float(valor) < 0:
-            raise ValueError("La tarifa diaria no puede ser negativa.")
-        self._tarifa_diaria = float(valor)
+        try:
+            valor = float(valor)
+        except (ValueError, TypeError):
+            raise ErrorValidacion(
+                "La tarifa diaria debe ser numérica."
+            )
+
+        if valor < 0:
+            raise ErrorValidacion(
+                "La tarifa diaria no puede ser negativa."
+            )
+
+        self._tarifa_diaria = valor
 
     def to_dict(self):
         return {
@@ -58,8 +52,10 @@ class Personal(BaseEntity):
             "apellidos": self._apellidos,
             "especialidad": self._especialidad,
             "experiencia_previa": self._experiencia_previa,
+            "portfolio": self._portfolio,
             "disponibilidad": self._disponibilidad,
-            "tarifa_diaria": self._tarifa_diaria
+            "tarifa_diaria": self._tarifa_diaria,
+            "contacto": self._contacto
         }
 
     def __str__(self):

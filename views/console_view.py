@@ -67,18 +67,14 @@ class ConsoleView:
 
         if resultado.get("exito"):
             datos = resultado.get("datos", [])
-            parametros = resultado.get("parametros", ())
 
             if datos:
                 self.mostrar_registros(datos)
-            elif parametros:
-                print("\n[ÉXITO] Operación realizada correctamente.")
-                for indice, valor in enumerate(parametros):
-                    if indice == 0 and valor is not None:
-                        print("----------------------------------------")
-                        print(f"Resultado: {valor}")
             else:
-                self.mostrar_exito("Operación realizada correctamente.")
+                self.mostrar_mensaje(
+                    "La operación finalizó correctamente, "
+                    "pero no se encontraron registros."
+                )
         else:
             self.mostrar_error(
                 resultado.get(

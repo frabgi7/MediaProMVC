@@ -1,5 +1,6 @@
 
 from models.base_entity import BaseEntity
+from utils.exceptions import ErrorValidacion
 
 
 class Produccion(BaseEntity):
@@ -12,15 +13,26 @@ class Produccion(BaseEntity):
         genero=None,
         director=None,
         estado=None,
-        identificador=None
+        identificador=None,
+        cliente_financiador=None,
+        productor_ejecutivo=None,
+        fecha_inicio=None,
+        duracion_estimada=None,
+        etapa_actual=None
     ):
         super().__init__(identificador)
 
         self.titulo = titulo
         self.tipo = tipo
         self.presupuesto_asignado = presupuesto_asignado
+
         self._genero = genero
+        self._cliente_financiador = cliente_financiador
         self._director = director
+        self._productor_ejecutivo = productor_ejecutivo
+        self._fecha_inicio = fecha_inicio
+        self._duracion_estimada = duracion_estimada
+        self._etapa_actual = etapa_actual
         self._estado = estado
 
     @property
@@ -29,8 +41,14 @@ class Produccion(BaseEntity):
 
     @titulo.setter
     def titulo(self, valor):
-        if not valor or not valor.strip():
-            raise ValueError("El título es obligatorio.")
+        if not isinstance(valor, str) or not valor.strip():
+            raise ErrorValidacion("El título es obligatorio.")
+
+        if len(valor.strip()) > 150:
+            raise ErrorValidacion(
+                "El título no puede superar 150 caracteres."
+            )
+
         self._titulo = valor.strip()
 
     @property
@@ -39,8 +57,16 @@ class Produccion(BaseEntity):
 
     @tipo.setter
     def tipo(self, valor):
-        if not valor or not valor.strip():
-            raise ValueError("El tipo de producción es obligatorio.")
+        if not isinstance(valor, str) or not valor.strip():
+            raise ErrorValidacion(
+                "El tipo de producción es obligatorio."
+            )
+
+        if len(valor.strip()) > 50:
+            raise ErrorValidacion(
+                "El tipo no puede superar 50 caracteres."
+            )
+
         self._tipo = valor.strip()
 
     @property
@@ -49,18 +75,33 @@ class Produccion(BaseEntity):
 
     @presupuesto_asignado.setter
     def presupuesto_asignado(self, valor):
-        if float(valor) <= 0:
-            raise ValueError("El presupuesto debe ser mayor que cero.")
-        self._presupuesto_asignado = float(valor)
+        try:
+            valor = float(valor)
+        except (ValueError, TypeError):
+            raise ErrorValidacion(
+                "El presupuesto debe ser numérico."
+            )
+
+        if valor <= 0:
+            raise ErrorValidacion(
+                "El presupuesto debe ser mayor que cero."
+            )
+
+        self._presupuesto_asignado = valor
 
     def to_dict(self):
         return {
             "identificador": self.identificador,
             "titulo": self._titulo,
             "tipo": self._tipo,
-            "presupuesto_asignado": self._presupuesto_asignado,
             "genero": self._genero,
+            "cliente_financiador": self._cliente_financiador,
             "director": self._director,
+            "productor_ejecutivo": self._productor_ejecutivo,
+            "presupuesto_asignado": self._presupuesto_asignado,
+            "fecha_inicio": self._fecha_inicio,
+            "duracion_estimada": self._duracion_estimada,
+            "etapa_actual": self._etapa_actual,
             "estado": self._estado
         }
 

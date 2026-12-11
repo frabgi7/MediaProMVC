@@ -1,5 +1,6 @@
 
 from models.base_entity import BaseEntity
+from utils.exceptions import ErrorValidacion
 
 
 class Localizacion(BaseEntity):
@@ -11,15 +12,26 @@ class Localizacion(BaseEntity):
         tipo=None,
         propietario=None,
         costo=0,
-        accesibilidad=None
+        accesibilidad=None,
+        coordenadas=None,
+        caracteristicas=None,
+        permisos_necesarios=None,
+        limitaciones_uso=None,
+        facilidades=None,
+        identificador=None
     ):
-        super().__init__()
+        super().__init__(identificador)
 
         self.nombre = nombre
         self._direccion = direccion
+        self._coordenadas = coordenadas
         self._tipo = tipo
         self._propietario = propietario
+        self._caracteristicas = caracteristicas
+        self._permisos_necesarios = permisos_necesarios
         self.costo = costo
+        self._limitaciones_uso = limitaciones_uso
+        self._facilidades = facilidades
         self._accesibilidad = accesibilidad
 
     @property
@@ -28,8 +40,16 @@ class Localizacion(BaseEntity):
 
     @nombre.setter
     def nombre(self, valor):
-        if not valor or not valor.strip():
-            raise ValueError("El nombre de la localización es obligatorio.")
+        if not isinstance(valor, str) or not valor.strip():
+            raise ErrorValidacion(
+                "El nombre de la localización es obligatorio."
+            )
+
+        if len(valor.strip()) > 150:
+            raise ErrorValidacion(
+                "El nombre no puede superar 150 caracteres."
+            )
+
         self._nombre = valor.strip()
 
     @property
@@ -38,17 +58,33 @@ class Localizacion(BaseEntity):
 
     @costo.setter
     def costo(self, valor):
-        if float(valor) < 0:
-            raise ValueError("El costo no puede ser negativo.")
-        self._costo = float(valor)
+        try:
+            valor = float(valor)
+        except (ValueError, TypeError):
+            raise ErrorValidacion(
+                "El costo de la localización debe ser numérico."
+            )
+
+        if valor < 0:
+            raise ErrorValidacion(
+                "El costo no puede ser negativo."
+            )
+
+        self._costo = valor
 
     def to_dict(self):
         return {
+            "identificador": self.identificador,
             "nombre": self._nombre,
             "direccion": self._direccion,
+            "coordenadas": self._coordenadas,
             "tipo": self._tipo,
             "propietario": self._propietario,
+            "caracteristicas": self._caracteristicas,
+            "permisos_necesarios": self._permisos_necesarios,
             "costo": self._costo,
+            "limitaciones_uso": self._limitaciones_uso,
+            "facilidades": self._facilidades,
             "accesibilidad": self._accesibilidad
         }
 
