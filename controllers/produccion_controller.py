@@ -4,5 +4,6 @@ from models.produccion_model import ProduccionModel
 
 
 class ProduccionController(BaseController):
+
     modelo = ProduccionModel
     nombre_entidad = "producción"

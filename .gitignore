@@ -1,4 +1,4 @@
-﻿# Credenciales
+# Credenciales
 .env
 
 # Entorno virtual
@@ -13,6 +13,17 @@ __pycache__/
 # PyCharm
 .idea/
 
+# PyInstaller
+build/
+build_prueba/
+dist/
+dist_prueba/
+*.spec
+
 # Temporales
 *.log
 .DS_Store
+
+# Archivos temporales de Office
+~$*
+~$*

@@ -15,7 +15,8 @@ class Database:
                 port=Config.DB_PORT,
                 database=Config.DB_NAME,
                 user=Config.DB_USER,
-                password=Config.DB_PASSWORD
+                password=Config.DB_PASSWORD,
+                use_pure=True
             )
 
             if not conexion.is_connected():

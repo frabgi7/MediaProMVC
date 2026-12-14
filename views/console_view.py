@@ -21,7 +21,7 @@ class ConsoleView:
             except ValueError:
                 print("Ingrese un número válido.")
 
-    def mostrar_menu_principal(self):
+    def mostrar_menu_principal(self, usuario=None):
         print("\n========================================")
         print("           SISTEMA MEDIAPRO MVC")
         print("========================================")
@@ -32,6 +32,12 @@ class ConsoleView:
         print("5. Gestionar talentos")
         print("6. Gestionar escenas")
         print("7. Gestionar planes de rodaje")
+        print("8. Comprobantes y reportes")
+
+        if usuario and usuario.get("rol") == "Administrador":
+            print("9. Administración de usuarios")
+
+        print("10. Gráfico estadístico de producciones")
         print("0. Salir")
         print("========================================")
         return input("Seleccione una opción: ").strip()

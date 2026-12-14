@@ -1,2 +1,6 @@
 mysql-connector-python
 python-dotenv
+reportlab
+openpyxl
+matplotlib
+pyinstaller
